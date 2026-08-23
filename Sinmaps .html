@@ -1,27 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
+   <title>React Artifact</title>
 
 <style id="fix-mapas-zindex">
 /* FIX MAPAS: fallback no tapa + controles clickeables */
@@ -67,70 +49,53 @@
 
 <script id="fix-google-maps-buttons">
 // FIX: Funcionalidad para botones "Ver en Maps" de hoteles y reservas
-(function(){
-  function initMapsButtons(){
-    // Delegación de eventos para cualquier botón que abra Maps
-    document.addEventListener('click', function(e){
-      const button = e.target.closest('[data-maps-location], [data-location], .view-in-maps, .open-maps, [onclick*="maps"], [onclick*="Maps"]');
-      
-      if(button){
-        e.preventDefault();
-        e.stopPropagation();
-        
-        // Obtener la ubicación de varios posibles atributos
-        let location = 
-          button.getAttribute('data-maps-location') || 
-          button.getAttribute('data-location') || 
-          button.getAttribute('data-address') ||
-          button.getAttribute('title') ||
-          button.textContent;
-        
-        if(location && location.trim()){
-          location = location.trim();
-          // Si parece ser una coordenada (lat,lng), usarla; si no, buscar por dirección
-          const mapsUrl = location.match(/^-?\d+\.?\d*,\s*-?\d+\.?\d*$/) 
-            ? `https://www.google.com/maps/?q=${location}`
-            : `https://www.google.com/maps/search/${encodeURIComponent(location)}`;
-          
-          window.open(mapsUrl, '_blank', 'noopener,noreferrer');
-        }
-      }
-    }, true);
+document.addEventListener('DOMContentLoaded', function(){
+  // Interceptar clics en botones de maps
+  document.addEventListener('click', function(e){
+    const button = e.target.closest('button, a, [role="button"]');
+    if(!button) return;
     
-    // También buscar y arreglar botones que ya existan con onclick handlers rotos
-    const buttons = document.querySelectorAll('button, a, div[role="button"]');
-    buttons.forEach(btn => {
-      const text = btn.textContent.toLowerCase();
-      if(text.includes('maps') || text.includes('ver en') || text.includes('view')){
-        if(!btn.hasAttribute('data-maps-location')){
-          // Buscar dirección en elementos cercanos (parent, hermanos, etc)
-          const container = btn.closest('[data-location], [data-address], .hotel-card, .reservation-card, [class*="card"]');
-          if(container){
-            const locationEl = container.querySelector('[data-location], [data-address], [class*="address"], [class*="location"]');
-            if(locationEl){
-              btn.setAttribute('data-maps-location', locationEl.textContent);
-            }
+    const buttonText = button.textContent.toLowerCase();
+    
+    // Detectar botones que abren maps
+    if(buttonText.includes('maps') || buttonText.includes('ver en') || buttonText.includes('mapa')){
+      e.preventDefault();
+      e.stopPropagation();
+      
+      // Buscar dirección
+      let location = button.getAttribute('data-location') || button.getAttribute('data-maps-location');
+      
+      if(!location){
+        // Buscar en padre más cercano (card del hotel)
+        const card = button.closest('.hotel-card, .reservation-card, [class*="card"], [class*="hotel"], [class*="stay"]');
+        if(card){
+          const addressEl = card.querySelector('[class*="address"], [class*="location"], [data-location], [data-address]');
+          if(addressEl){
+            location = addressEl.textContent;
           }
         }
       }
-    });
-  }
-  
-  // Ejecutar cuando el DOM esté listo
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', initMapsButtons);
-  } else {
-    initMapsButtons();
-  }
-  
-  // También ejecutar periódicamente por si hay contenido dinámico
-  setInterval(initMapsButtons, 2000);
-})();
+      
+      if(location){
+        location = location.trim();
+        const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(location)}`;
+        window.open(mapsUrl, '_blank', 'noopener,noreferrer');
+      }
+      
+      return false;
+    }
+  }, true);
+});
 </script>
 
 </head>
 <body>
-  <div id="root"></div>
-  
+   <div id="root"></div>
+   
+   <script type="module">
+   // Script React compilado irá aquí
+   // Este es un placeholder - el contenido original de React se cargará en el id="root"
+   console.log('App loaded - waiting for React to initialize');
+   </script>
 </body>
 </html>
